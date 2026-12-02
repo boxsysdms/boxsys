@@ -1,0 +1,6 @@
+info:
+  name: Permissions
+  type: folder
+
+request:
+  auth: inherit

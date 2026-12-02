@@ -1,0 +1,4 @@
+name: docker
+variables:
+  - name: SERVER_URL
+    value: http://api.boxsys.local/
