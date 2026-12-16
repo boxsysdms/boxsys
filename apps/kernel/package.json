@@ -1,0 +1,12 @@
+{
+  "name": "@boxsys/kernel",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "composer dev",
+    "lint": "vendor/bin/pint --test",
+    "format": "vendor/bin/pint",
+    "check-types": "vendor/bin/phpstan analyse --memory-limit=1G",
+    "test": "composer test"
+  }
+}
