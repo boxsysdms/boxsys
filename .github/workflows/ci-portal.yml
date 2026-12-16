@@ -1,0 +1,67 @@
+name: Portal CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/portal/**"
+      - "packages/eslint-config/**"
+      - "packages/typescript-config/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/ci-portal.yml"
+  pull_request:
+    paths:
+      - "apps/portal/**"
+      - "packages/eslint-config/**"
+      - "packages/typescript-config/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/ci-portal.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: apps/portal
+
+jobs:
+  ci:
+    name: Tests, lint and type check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Unit tests (Vitest)
+        id: tests
+        run: pnpm test
+
+      - name: Lint (ESLint)
+        if: ${{ !cancelled() && steps.tests.conclusion != 'skipped' }}
+        run: pnpm lint
+
+      - name: Type check (TypeScript)
+        if: ${{ !cancelled() && steps.tests.conclusion != 'skipped' }}
+        run: pnpm check-types
