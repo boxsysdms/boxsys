@@ -63,6 +63,8 @@ importers:
         specifier: 'catalog:'
         version: 7.0.2
 
+  apps/kernel: {}
+
   packages/eslint-config:
     devDependencies:
       '@babel/core':
