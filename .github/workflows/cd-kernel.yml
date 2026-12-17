@@ -1,11 +1,12 @@
 name: Kernel CD
 
 on:
+  # A merge into preview is a push to that branch. GitHub ignores the paths
+  # filter on tag pushes, so every new tag still runs this workflow.
   push:
+    branches: [preview]
     tags:
       - "*"
-  pull_request:
-    branches: [preview]
     paths:
       - "apps/kernel/**"
       - "deploy/docker/kernel/**"
@@ -47,7 +48,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       # Git tag -> image tagged with the same name.
-      # PR into preview -> image tagged "preview".
+      # Push (merge) into preview -> image tagged "preview".
       - name: Extract image metadata
         id: meta
         uses: docker/metadata-action@v5
@@ -57,7 +58,7 @@ jobs:
             latest=false
           tags: |
             type=ref,event=tag
-            type=raw,value=preview,enable=${{ github.event_name == 'pull_request' }}
+            type=raw,value=preview,enable=${{ github.ref == 'refs/heads/preview' }}
 
       - name: Build and push
         uses: docker/build-push-action@v6
