@@ -1,0 +1,46 @@
+# Production images published to the GitHub Container Registry with the
+# "preview" tag, built from the preview branch.
+
+name: boxsys
+
+include:
+  - docker-compose.infra.yaml
+
+services:
+  kernel-migrate:
+    extends:
+      file: docker-compose.application.yaml
+      service: kernel-migrate-template
+    image: ${REGISTRY_IMAGE_PREFIX}/boxsys-kernel:preview
+    build: !reset null
+
+  kernel:
+    extends:
+      file: docker-compose.application.yaml
+      service: kernel-template
+    image: ${REGISTRY_IMAGE_PREFIX}/boxsys-kernel:preview
+    build: !reset null
+    ports:
+      - "${DOCKER_BIND_ADDRESS:-127.0.0.1}:${KERNEL_APP_PORT}:8000"
+    depends_on:
+      kernel-migrate:
+        condition: service_completed_successfully
+
+  kernel-worker:
+    extends:
+      file: docker-compose.application.yaml
+      service: kernel-worker-template
+    image: ${REGISTRY_IMAGE_PREFIX}/boxsys-kernel:preview
+    build: !reset null
+    depends_on:
+      kernel-migrate:
+        condition: service_completed_successfully
+
+  portal:
+    extends:
+      file: docker-compose.application.yaml
+      service: portal-template
+    image: ${REGISTRY_IMAGE_PREFIX}/boxsys-portal:preview
+    build: !reset null
+    ports:
+      - "${DOCKER_BIND_ADDRESS:-127.0.0.1}:${PORTAL_APP_PORT}:3000"
