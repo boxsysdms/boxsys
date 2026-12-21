@@ -10,7 +10,7 @@ ARG DEBIAN_VERSION=trixie
 # =============================================================================
 FROM dunglas/frankenphp:${FRANKENPHP_VERSION}-php${PHP_VERSION}-${DEBIAN_VERSION} AS base
 
-RUN install-php-extensions pcntl intl pdo_pgsql \
+RUN install-php-extensions pcntl intl pdo_pgsql redis \
     && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 
 COPY deploy/docker/kernel/php.ini $PHP_INI_DIR/conf.d/zz-kernel.ini
@@ -48,7 +48,42 @@ RUN composer dump-autoload --no-dev --classmap-authoritative --no-interaction \
     && cp vendor/laravel/octane/src/Commands/stubs/frankenphp-worker.php public/frankenphp-worker.php
 
 # =============================================================================
-# Stage 3: runtime
+# Stage 3: development
+# Local development image. The source code is mounted from the host, Composer
+# installs every dependency (dev ones included) when the container starts, and
+# Octane reloads the FrankenPHP workers whenever a file changes.
+# =============================================================================
+FROM base AS development
+
+ARG UID=1000
+ARG GID=1000
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends unzip git \
+    && rm -rf /var/lib/apt/lists/* \
+    && cp "$PHP_INI_DIR/php.ini-development" "$PHP_INI_DIR/php.ini"
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+COPY deploy/docker/kernel/php.development.ini $PHP_INI_DIR/conf.d/zzz-development.ini
+
+# The vendor directory is created here so a named volume mounted on it is
+# owned by the app user.
+RUN groupadd --gid "${GID}" app \
+    && useradd --uid "${UID}" --gid app --create-home --shell /bin/sh app \
+    && setcap -r /usr/local/bin/frankenphp \
+    && chown -R app:app /data /config \
+    && mkdir -p /app/vendor \
+    && chown app:app /app /app/vendor
+
+USER app
+
+EXPOSE 8000
+
+CMD ["sh", "-c", "composer install --no-interaction && exec php artisan octane:frankenphp --host=0.0.0.0 --port=8000 --watch"]
+
+# =============================================================================
+# Stage 4: runtime
 # Production image: only what the application needs to run, owned by root and
 # run as an unprivileged user that can only write to storage and bootstrap/cache.
 # Serves HTTP by default.

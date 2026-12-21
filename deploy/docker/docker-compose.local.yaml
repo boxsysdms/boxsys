@@ -1,0 +1,54 @@
+# Production images built from the local source code, tagged "local". Build them
+# with `pnpm docker:build` before starting the stack.
+
+name: boxsys
+
+include:
+  - docker-compose.infra.yaml
+
+services:
+  kernel-migrate:
+    extends:
+      file: docker-compose.application.yaml
+      service: kernel-migrate-template
+    image: boxsys-kernel:local
+    pull_policy: never
+    build:
+      target: runtime
+
+  kernel:
+    extends:
+      file: docker-compose.application.yaml
+      service: kernel-template
+    image: boxsys-kernel:local
+    pull_policy: never
+    build:
+      target: runtime
+    ports:
+      - "${DOCKER_BIND_ADDRESS:-127.0.0.1}:${KERNEL_APP_PORT}:8000"
+    depends_on:
+      kernel-migrate:
+        condition: service_completed_successfully
+
+  kernel-worker:
+    extends:
+      file: docker-compose.application.yaml
+      service: kernel-worker-template
+    image: boxsys-kernel:local
+    pull_policy: never
+    build:
+      target: runtime
+    depends_on:
+      kernel-migrate:
+        condition: service_completed_successfully
+
+  portal:
+    extends:
+      file: docker-compose.application.yaml
+      service: portal-template
+    image: boxsys-portal:local
+    pull_policy: never
+    build:
+      target: runtime
+    ports:
+      - "${DOCKER_BIND_ADDRESS:-127.0.0.1}:${PORTAL_APP_PORT}:3000"

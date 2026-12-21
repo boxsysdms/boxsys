@@ -1,0 +1,6 @@
+# Local configuration
+.env
+
+# Local overrides
+docker-compose.override.yaml
+docker-compose.*.override.yaml

@@ -1,0 +1,10 @@
+# Copy to deploy/docker/docker-compose.override.yaml to change the stacks on
+# this machine only. Git ignores it, and compose.sh adds it to every stack, so
+# only change the infrastructure services here. For the kernel or the portal,
+# use docker-compose.<stack>.override.yaml (for example
+# docker-compose.dev.override.yaml), which applies to that stack only.
+
+services:
+  kernel-db:
+    ports:
+      - "127.0.0.1:15432:5432"

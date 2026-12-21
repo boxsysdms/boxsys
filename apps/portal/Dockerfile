@@ -71,7 +71,26 @@ COPY --from=prune /app/out/full/ ./
 RUN pnpm turbo run build --filter=@boxsys/portal
 
 # =============================================================================
-# Stage 4: runtime
+# Stage 4: development
+# Local development image. The monorepo is mounted from the host, pnpm installs
+# the portal dependencies into named volumes when the container starts, and
+# next dev reloads the app whenever a file changes. The entrypoint starts as
+# root only to give the volumes to the node user, then runs the command as it.
+# =============================================================================
+FROM base AS development
+
+RUN apk add --no-cache su-exec
+
+COPY --chmod=755 deploy/docker/portal/entrypoint.development.sh /usr/local/bin/docker-entrypoint
+
+EXPOSE 3000
+
+ENTRYPOINT ["docker-entrypoint"]
+
+CMD ["sh", "-c", "pnpm install --frozen-lockfile --filter @boxsys/portal... --store-dir /home/node/.local/share/pnpm/store && exec pnpm --filter @boxsys/portal dev --hostname 0.0.0.0"]
+
+# =============================================================================
+# Stage 5: runtime
 # Production image: the standalone server, its traced dependencies and the
 # static assets, run as the unprivileged node user. The app files belong to
 # root; the node user can only write to the Next.js cache.

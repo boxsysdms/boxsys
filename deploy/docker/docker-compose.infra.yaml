@@ -1,0 +1,85 @@
+# Infrastructure of the project: the database and the cache of the kernel and,
+# with the "observability" or "all" profile, Loki, Prometheus and Grafana. The other
+# stacks include this file.
+
+name: boxsys
+
+services:
+  kernel-db:
+    extends:
+      file: docker-compose.infrastructure.yaml
+      service: postgres-template
+    ports:
+      - "${DOCKER_BIND_ADDRESS:-127.0.0.1}:${KERNEL_DB_PORT}:5432"
+    environment:
+      POSTGRES_DB: ${KERNEL_DB_NAME}
+      POSTGRES_USER: ${KERNEL_DB_USER}
+      POSTGRES_PASSWORD: ${KERNEL_DB_PASSWORD}
+    volumes:
+      - kernel-db-data:/var/lib/postgresql
+
+  kernel-cache:
+    extends:
+      file: docker-compose.infrastructure.yaml
+      service: redis-template
+    command:
+      [
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--requirepass",
+        "${KERNEL_CACHE_PASSWORD}",
+      ]
+    ports:
+      - "${DOCKER_BIND_ADDRESS:-127.0.0.1}:${KERNEL_CACHE_PORT}:6379"
+    environment:
+      REDIS_PASSWORD: ${KERNEL_CACHE_PASSWORD}
+    volumes:
+      - kernel-cache-data:/data
+
+  loki:
+    extends:
+      file: docker-compose.infrastructure.yaml
+      service: loki-template
+    profiles: ["observability", "all"]
+    ports:
+      - "${DOCKER_BIND_ADDRESS:-127.0.0.1}:${LOKI_PORT}:3100"
+    volumes:
+      - loki-data:/loki
+
+  prometheus:
+    extends:
+      file: docker-compose.infrastructure.yaml
+      service: prometheus-template
+    profiles: ["observability", "all"]
+    ports:
+      - "${DOCKER_BIND_ADDRESS:-127.0.0.1}:${PROMETHEUS_PORT}:9090"
+    volumes:
+      - prometheus-data:/prometheus
+
+  grafana:
+    extends:
+      file: docker-compose.infrastructure.yaml
+      service: grafana-template
+    profiles: ["observability", "all"]
+    ports:
+      - "${DOCKER_BIND_ADDRESS:-127.0.0.1}:${GRAFANA_PORT}:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+    volumes:
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - loki
+      - prometheus
+
+volumes:
+  kernel-db-data:
+  kernel-cache-data:
+  loki-data:
+  prometheus-data:
+  grafana-data:
+
+networks:
+  boxsys-network:
+    driver: bridge

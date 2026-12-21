@@ -1,0 +1,70 @@
+# Templates of the project components. Not run on its own: the stacks reuse
+# these services with `extends` and add the image, ports and volumes.
+
+services:
+  kernel-template:
+    build:
+      context: ../..
+      dockerfile: apps/kernel/Dockerfile
+    restart: always
+    environment:
+      APP_ENV: ${KERNEL_APP_ENV}
+      APP_KEY: ${KERNEL_APP_KEY:?Set KERNEL_APP_KEY in deploy/docker/.env}
+      APP_DEBUG: ${KERNEL_APP_DEBUG}
+      APP_URL: ${KERNEL_APP_URL}
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: pgsql
+      DB_HOST: kernel-db
+      DB_PORT: 5432
+      DB_DATABASE: ${KERNEL_DB_NAME}
+      DB_USERNAME: ${KERNEL_DB_USER}
+      DB_PASSWORD: ${KERNEL_DB_PASSWORD}
+      REDIS_CLIENT: phpredis
+      REDIS_HOST: kernel-cache
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${KERNEL_CACHE_PASSWORD}
+      CACHE_STORE: redis
+      QUEUE_CONNECTION: redis
+      SESSION_DRIVER: redis
+    depends_on:
+      kernel-db:
+        condition: service_healthy
+      kernel-cache:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8000/up || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - boxsys-network
+
+  kernel-worker-template:
+    extends: kernel-template
+    command:
+      [
+        "php",
+        "artisan",
+        "queue:work",
+        "--sleep=3",
+        "--tries=3",
+        "--max-time=3600",
+      ]
+    stop_grace_period: 60s
+    healthcheck:
+      disable: true
+
+  kernel-migrate-template:
+    extends: kernel-template
+    command: ["php", "artisan", "migrate", "--force"]
+    restart: "no"
+    healthcheck:
+      disable: true
+
+  portal-template:
+    build:
+      context: ../..
+      dockerfile: apps/portal/Dockerfile
+    restart: always
+    networks:
+      - boxsys-network
