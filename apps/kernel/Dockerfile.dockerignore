@@ -12,6 +12,7 @@
 !apps/kernel/composer.lock
 !deploy/docker/kernel/php.ini
 !deploy/docker/kernel/entrypoint.sh
+!deploy/docker/kernel/php.development.ini
 
 apps/kernel/bootstrap/cache/*
 !apps/kernel/bootstrap/cache/.gitignore

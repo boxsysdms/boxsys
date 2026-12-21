@@ -1,0 +1,77 @@
+# Local development: the kernel and the portal run from the source code on the
+# host and reload when it changes. Dependencies live in named volumes.
+
+name: boxsys
+
+include:
+  - docker-compose.infra.yaml
+
+services:
+  kernel:
+    extends:
+      file: docker-compose.application.yaml
+      service: kernel-template
+    image: boxsys-kernel:development
+    build:
+      target: development
+    command:
+      - sh
+      - -c
+      - composer install --no-interaction
+        && php artisan migrate --force
+        && exec php artisan octane:frankenphp --host=0.0.0.0 --port=8000 --watch
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+    ports:
+      - "${DOCKER_BIND_ADDRESS:-127.0.0.1}:${KERNEL_APP_PORT}:8000"
+    volumes:
+      - ../../apps/kernel:/app
+      - kernel-vendor:/app/vendor
+    healthcheck:
+      # The first start installs the Composer dependencies.
+      start_period: 300s
+      start_interval: 5s
+
+  kernel-worker:
+    extends:
+      file: docker-compose.application.yaml
+      service: kernel-worker-template
+    image: boxsys-kernel:development
+    build:
+      target: development
+    command: ["php", "artisan", "queue:listen", "--tries=3"]
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+    volumes:
+      - ../../apps/kernel:/app
+      - kernel-vendor:/app/vendor
+    depends_on:
+      kernel:
+        condition: service_healthy
+
+  portal:
+    extends:
+      file: docker-compose.application.yaml
+      service: portal-template
+    image: boxsys-portal:development
+    build:
+      target: development
+    ports:
+      - "${DOCKER_BIND_ADDRESS:-127.0.0.1}:${PORTAL_APP_PORT}:3000"
+    volumes:
+      - ../..:/app
+      - portal-root-node-modules:/app/node_modules
+      - portal-node-modules:/app/apps/portal/node_modules
+      - portal-next:/app/apps/portal/.next
+      - eslint-config-node-modules:/app/packages/eslint-config/node_modules
+      - pnpm-store:/home/node/.local/share/pnpm/store
+
+volumes:
+  kernel-vendor:
+  portal-root-node-modules:
+  portal-node-modules:
+  portal-next:
+  eslint-config-node-modules:
+  pnpm-store:

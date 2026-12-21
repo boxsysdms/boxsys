@@ -1,0 +1,6 @@
+name: local
+variables:
+  - name: KERNEL_URL
+    value: "{{process.env.KERNEL_URL}}"
+  - name: KERNEL_TOKEN
+    value: "{{process.env.KERNEL_TOKEN}}"
