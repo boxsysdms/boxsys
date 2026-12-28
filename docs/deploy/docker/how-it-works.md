@@ -72,8 +72,8 @@ dependencies.
 The CD workflows (`.github/workflows/cd-kernel.yml` and `cd-portal.yml`)
 build the `runtime` target and publish it to the GitHub Container Registry:
 
-- `ghcr.io/boxsysdms/boxsys/boxsys-kernel`
-- `ghcr.io/boxsysdms/boxsys/boxsys-portal`
+- `ghcr.io/boxsysdms/boxsys/kernel`
+- `ghcr.io/boxsysdms/boxsys/portal`
 
 A merge into the `preview` branch publishes the `preview` tag. A git tag
 publishes an image with the same tag. There is no `latest` tag.
