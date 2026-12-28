@@ -22,7 +22,7 @@ Generate a key for the kernel and paste it into `KERNEL_APP_KEY` in
 `deploy/docker/.env`:
 
 ```bash
-docker run --rm --entrypoint php ghcr.io/boxsysdms/boxsys/boxsys-kernel:preview artisan key:generate --show
+docker run --rm --entrypoint php ghcr.io/boxsysdms/boxsys/kernel:preview artisan key:generate --show
 ```
 
 Any `base64:` key of 32 random bytes works, for example the output of
