@@ -15,9 +15,8 @@ The kernel is a Laravel REST API served by Laravel Octane on FrankenPHP, in
 worker mode. The portal is a Next.js app. The docs are a static Docusaurus site,
 served by nginx.
 
-The docs are optional: the `dev` and `local` stacks run them with the `docs` or
-the `all` profile. No CD workflow publishes their image yet, so the `preview`
-stack does not have them.
+The docs are optional: the `dev`, `local` and `preview` stacks run them with the
+`docs` or the `all` profile.
 
 ## Images
 
@@ -95,11 +94,13 @@ container platforms may need to allow it.
 
 ### Published images
 
-The CD workflows (`.github/workflows/cd-kernel.yml` and `cd-portal.yml`)
-build the `runtime` target and publish it to the GitHub Container Registry:
+The CD workflows (`cd-kernel.yml`, `cd-portal.yml` and `cd-docs.yml`, in
+`.github/workflows`) build the `runtime` target and publish it to the GitHub
+Container Registry:
 
 - `ghcr.io/boxsysdms/boxsys/kernel`
 - `ghcr.io/boxsysdms/boxsys/portal`
+- `ghcr.io/boxsysdms/boxsys/docs`
 
 A merge into the `preview` branch publishes the `preview` tag. A git tag
 publishes an image with the same tag. There is no `latest` tag.
@@ -163,14 +164,15 @@ Every template joins the `boxsys-network` network, which
 `docker-compose.preview.yaml` all `include` `docker-compose.infra.yaml`, so
 each one is a complete stack on its own.
 
-| Stack     | Kernel and portal images                                  | Built from               |
-| --------- | --------------------------------------------------------- | ------------------------ |
-| `dev`     | `boxsys-kernel:development`, `boxsys-portal:development`  | the `development` stages |
-| `local`   | `boxsys-kernel:local`, `boxsys-portal:local`              | the `runtime` stages     |
-| `preview` | `ghcr.io/boxsysdms/boxsys/boxsys-{kernel,portal}:preview` | pulled from the registry |
+| Stack     | Kernel and portal images                                 | Built from               |
+| --------- | -------------------------------------------------------- | ------------------------ |
+| `dev`     | `boxsys-kernel:development`, `boxsys-portal:development` | the `development` stages |
+| `local`   | `boxsys-kernel:local`, `boxsys-portal:local`             | the `runtime` stages     |
+| `preview` | `ghcr.io/boxsysdms/boxsys/{kernel,portal}:preview`       | pulled from the registry |
 
-With the `docs` or the `all` profile, the `dev` stack also runs
-`boxsys-docs:development` and the `local` stack `boxsys-docs:local`.
+With the `docs` or the `all` profile, the stacks also run the docs:
+`boxsys-docs:development` in `dev`, `boxsys-docs:local` in `local` and
+`ghcr.io/boxsysdms/boxsys/docs:preview` in `preview`.
 
 The `local` stack never pulls its images: build them first with
 `pnpm docker:build`. The `preview` stack never builds: it removes the `build`

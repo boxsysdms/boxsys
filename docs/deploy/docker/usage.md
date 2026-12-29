@@ -133,8 +133,8 @@ It pulls the latest `preview` images every time. Set `REGISTRY_IMAGE_PREFIX` in
 
 ### Documentation site
 
-The documentation site is optional. Turn it on with the `docs` profile, in the
-`dev` or the `local` stack:
+The documentation site is optional. Turn it on with the `docs` profile, in any
+stack except `infra`:
 
 ```bash
 COMPOSE_PROFILES=docs pnpm docker:dev
@@ -153,8 +153,7 @@ default).
   COMPOSE_PROFILES=docs pnpm docker:local
   ```
 
-- The `preview` stack does not have it, whatever the profile: its image is not
-  published yet.
+- In the `preview` stack, it serves both languages from the published image.
 
 To run only the site, without the other services:
 
@@ -180,11 +179,11 @@ sh deploy/docker/compose.sh infra --profile "*" down --remove-orphans --volumes
 The optional services start with a profile, which works with any command that
 starts a stack that has them:
 
-| Profile         | Starts                                     | Stacks         |
-| --------------- | ------------------------------------------ | -------------- |
-| `observability` | Loki, Prometheus and Grafana.              | every stack    |
-| `docs`          | The documentation site.                    | `dev`, `local` |
-| `all`           | Every optional service that the stack has. | every stack    |
+| Profile         | Starts                                     | Stacks                    |
+| --------------- | ------------------------------------------ | ------------------------- |
+| `observability` | Loki, Prometheus and Grafana.              | every stack               |
+| `docs`          | The documentation site.                    | `dev`, `local`, `preview` |
+| `all`           | Every optional service that the stack has. | every stack               |
 
 Separate several profiles with commas:
 
@@ -257,7 +256,7 @@ All the variables are in `deploy/docker/.env.example`:
 | `KERNEL_DB_PORT`                                         | `5432`                                  | `kernel-db`                 |
 | `KERNEL_CACHE_PASSWORD`, `KERNEL_CACHE_PORT`             | `boxsys`, `6379`                        | `kernel-cache`, kernel      |
 | `PORTAL_APP_PORT`                                        | `3000`                                  | portal                      |
-| `DOCS_APP_PORT`                                          | `3002`                                  | docs (`dev`, `local`)       |
+| `DOCS_APP_PORT`                                          | `3002`                                  | docs                        |
 | `LOKI_PORT`, `PROMETHEUS_PORT`, `GRAFANA_PORT`           | `3100`, `9090`, `3001`                  | observability               |
 | `GRAFANA_ADMIN_USER`, `GRAFANA_ADMIN_PASSWORD`           | `admin`                                 | Grafana                     |
 | `REGISTRY_IMAGE_PREFIX`                                  | `ghcr.io/boxsysdms/boxsys`              | `preview` stack             |
