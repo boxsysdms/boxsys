@@ -1,0 +1,152 @@
+info:
+  name: Issue Token
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{KERNEL_URL}}/tokens"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "test@example.com",
+        "password": "password",
+        "device_name": "Bruno"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{KERNEL_URL}}/tokens"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "email": "test@example.com",
+            "password": "password",
+            "device_name": "Bruno"
+          }
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: host
+          value: localhost:8000
+        - name: connection
+          value: close
+        - name: x-powered-by
+          value: PHP/8.5.4
+        - name: cache-control
+          value: no-cache, private
+        - name: date
+          value: Tue, 29 Dec 2026 11:48:30 GMT
+        - name: content-type
+          value: application/json
+        - name: x-ratelimit-limit
+          value: "5"
+        - name: x-ratelimit-remaining
+          value: "4"
+      body:
+        type: json
+        data: |-
+          {
+            "data": {
+              "token": "1|plain-text-token"
+            }
+          }
+  - name: 422 Invalid Credentials
+    request:
+      url: "{{KERNEL_URL}}/tokens"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "email": "test@example.com",
+            "password": "password1",
+            "device_name": "Bruno"
+          }
+    response:
+      status: 422
+      statusText: Unprocessable Entity
+      headers:
+        - name: host
+          value: localhost:8000
+        - name: connection
+          value: close
+        - name: x-powered-by
+          value: PHP/8.5.4
+        - name: cache-control
+          value: no-cache, private
+        - name: date
+          value: Tue, 29 Dec 2026 11:48:51 GMT
+        - name: content-type
+          value: application/json
+        - name: x-ratelimit-limit
+          value: "5"
+        - name: x-ratelimit-remaining
+          value: "3"
+      body:
+        type: json
+        data: |-
+          {
+            "message": "These credentials do not match our records.",
+            "errors": {
+              "email": [
+                "These credentials do not match our records."
+              ]
+            }
+          }
+  - name: 429 Too Many Requests
+    description: A maximum of 5 login attempts is allowed per minute.
+    request:
+      url: "{{KERNEL_URL}}/tokens"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "email": "test@example.com",
+            "password": "password",
+            "device_name": "Bruno"
+          }
+    response:
+      status: 429
+      statusText: Too Many Requests
+      headers:
+        - name: host
+          value: localhost:8000
+        - name: connection
+          value: close
+        - name: x-powered-by
+          value: PHP/8.5.4
+        - name: x-ratelimit-limit
+          value: "5"
+        - name: x-ratelimit-remaining
+          value: "0"
+        - name: retry-after
+          value: "55"
+        - name: x-ratelimit-reset
+          value: "1798545192"
+        - name: cache-control
+          value: no-cache, private
+        - name: date
+          value: Tue, 29 Dec 2026 11:52:17 GMT
+        - name: content-type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Too Many Attempts."
+          }
