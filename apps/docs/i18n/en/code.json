@@ -1,12 +1,12 @@
 {
   "home.title": { "message": "Documentation" },
-  "home.heading": { "message": "Boxsys documentation" },
+  "home.heading": { "message": "BoxSys documentation" },
   "home.subtitle": {
-    "message": "Guides to use Boxsys every day, and to install and integrate it."
+    "message": "Guides to use BoxSys every day, and to install and integrate it."
   },
   "home.users.title": { "message": "Users" },
   "home.users.description": {
-    "message": "How to use Boxsys, for end users."
+    "message": "How to use BoxSys, for end users."
   },
   "home.users.action": { "message": "View the guides" },
   "home.developers.title": { "message": "Developers" },

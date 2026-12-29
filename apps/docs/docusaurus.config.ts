@@ -2,7 +2,7 @@ import type * as Preset from "@docusaurus/preset-classic";
 import type { Config } from "@docusaurus/types";
 
 const config: Config = {
-  title: "Boxsys",
+  title: "BoxSys",
   // TODO: replace with the public URL of the site once it is known.
   url: "http://localhost:3002",
   baseUrl: "/",
@@ -44,7 +44,7 @@ const config: Config = {
       respectPrefersColorScheme: true,
     },
     navbar: {
-      title: "Boxsys",
+      title: "BoxSys",
       items: [
         {
           type: "docSidebar",

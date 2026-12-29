@@ -2,4 +2,4 @@
 title: Introduction
 ---
 
-Documentation for the end users of Boxsys.
+Documentation for the end users of BoxSys.

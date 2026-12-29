@@ -11,16 +11,16 @@ export default function Home() {
       description={translate({
         id: "home.subtitle",
         message:
-          "Guias para usar o Boxsys no dia a dia e para o instalar e integrar.",
+          "Guias para usar o BoxSys no dia a dia e para o instalar e integrar.",
       })}
     >
       <main className={styles.main}>
         <Heading as="h1" className={styles.title}>
-          <Translate id="home.heading">Documentação do Boxsys</Translate>
+          <Translate id="home.heading">Documentação do BoxSys</Translate>
         </Heading>
         <p className={styles.subtitle}>
           <Translate id="home.subtitle">
-            Guias para usar o Boxsys no dia a dia e para o instalar e integrar.
+            Guias para usar o BoxSys no dia a dia e para o instalar e integrar.
           </Translate>
         </p>
 
@@ -31,7 +31,7 @@ export default function Home() {
             </Heading>
             <p>
               <Translate id="home.users.description">
-                Como usar o Boxsys, para utilizadores finais.
+                Como usar o BoxSys, para utilizadores finais.
               </Translate>
             </p>
             <span className={styles.action}>
