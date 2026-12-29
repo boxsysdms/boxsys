@@ -53,8 +53,10 @@ export const config = [
     // With the Babel parser, no-unused-vars does not see imports used only as
     // types or as JSX components. TypeScript checks this instead, through
     // noUnusedLocals and noUnusedParameters in @boxsys/typescript-config.
+    // no-undef reports types as undefined variables, and TypeScript checks it too.
     files: ["**/*.{ts,mts,cts,tsx}"],
     rules: {
+      "no-undef": "off",
       "no-unused-vars": "off",
     },
   },
