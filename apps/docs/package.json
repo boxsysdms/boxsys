@@ -1,0 +1,45 @@
+{
+  "name": "@boxsys/docs",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "docusaurus start --port 3002 --no-open",
+    "build": "docusaurus build",
+    "start": "docusaurus serve --port 3002 --no-open",
+    "clear": "docusaurus clear",
+    "write-translations": "docusaurus write-translations",
+    "lint": "eslint --max-warnings 0",
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@docusaurus/core": "catalog:",
+    "@docusaurus/faster": "catalog:",
+    "@docusaurus/preset-classic": "catalog:",
+    "@mdx-js/react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@boxsys/eslint-config": "workspace:*",
+    "@boxsys/typescript-config": "workspace:*",
+    "@docusaurus/module-type-aliases": "catalog:",
+    "@docusaurus/plugin-content-docs": "catalog:",
+    "@docusaurus/types": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:"
+  },
+  "browserslist": {
+    "production": [
+      ">0.5%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 3 chrome version",
+      "last 3 firefox version",
+      "last 5 safari version"
+    ]
+  }
+}

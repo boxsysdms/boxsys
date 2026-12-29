@@ -10,13 +10,22 @@ minimumReleaseAgeExclude:
   - "@turbo/windows-arm64@2.11.16"
   - turbo@2.11.16
 allowBuilds:
+  "@swc/core": false
+  core-js: false
   sharp: false
   unrs-resolver: false
 catalog:
   "@babel/core": 8.0.1
   "@babel/eslint-parser": 8.0.1
   "@babel/preset-typescript": 8.0.1
+  "@docusaurus/core": 3.10.2
+  "@docusaurus/faster": 3.10.2
+  "@docusaurus/module-type-aliases": 3.10.2
+  "@docusaurus/plugin-content-docs": 3.10.2
+  "@docusaurus/preset-classic": 3.10.2
+  "@docusaurus/types": 3.10.2
   "@eslint/js": 10.0.1
+  "@mdx-js/react": ^3.1.1
   "@next/eslint-plugin-next": 16.5.1
   "@tailwindcss/turbopack": 4.3.3
   "@testing-library/dom": ^10.4.2
