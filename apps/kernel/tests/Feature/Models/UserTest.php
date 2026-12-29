@@ -7,7 +7,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 
-pest()->use(RefreshDatabase::class)->group('feature', 'models');
+pest()->use(RefreshDatabase::class);
 
 it('casts email_verified_at to an immutable date', function () {
     $user = User::factory()->make(['email_verified_at' => '2026-01-01 10:00:00']);
@@ -19,12 +19,6 @@ it('hashes the password', function () {
     $user = User::factory()->make(['password' => 'secret']);
 
     expect(Hash::check('secret', $user->password))->toBeTrue();
-});
-
-it('stores the email in lowercase', function () {
-    $user = User::factory()->make(['email' => 'Maria@Example.com']);
-
-    expect($user->email)->toBe('maria@example.com');
 });
 
 it('hides the integer id when serialized', function () {

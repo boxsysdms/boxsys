@@ -14,7 +14,6 @@ return Application::configure(basePath: dirname(__DIR__))
         apiPrefix: '',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->statefulApi();
         $middleware->redirectGuestsTo(null);
         $middleware->trustProxies(at: '*');
     })
