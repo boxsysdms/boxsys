@@ -14,7 +14,7 @@ pest()->use(RefreshDatabase::class)->group('feature', 'auth');
 it('issues a token for the user', function (string $email) {
     $user = User::factory()->create(['email' => 'maria@example.com']);
 
-    $response = postJson('/tokens', [
+    $response = postJson(route('tokens.store'), [
         'email' => $email,
         'password' => 'password',
         'device_name' => 'Pixel 9',
@@ -31,7 +31,7 @@ it('returns 422 when the credentials are wrong', function (string $email, string
     User::factory()->create(['email' => 'maria@example.com']);
     User::factory()->create(['email' => 'deleted@example.com'])->delete();
 
-    postJson('/tokens', ['email' => $email, 'password' => $password, 'device_name' => 'Pixel 9'])
+    postJson(route('tokens.store'), ['email' => $email, 'password' => $password, 'device_name' => 'Pixel 9'])
         ->assertUnprocessable()
         ->assertOnlyJsonValidationErrors(['email' => __('auth.failed')]);
 
@@ -39,7 +39,7 @@ it('returns 422 when the credentials are wrong', function (string $email, string
 })->with('wrong credentials');
 
 it('returns 422 when a field is invalid', function (string $field, mixed $value, string $rule) {
-    postJson('/tokens', [
+    postJson(route('tokens.store'), [
         'email' => 'maria@example.com',
         'password' => 'password',
         'device_name' => 'Pixel 9',
@@ -54,10 +54,10 @@ it('returns 429 after five attempts in a minute, shared with the web login', fun
     $credentials = ['email' => 'maria@example.com', 'password' => 'wrong', 'device_name' => 'Pixel 9'];
 
     foreach (range(1, 5) as $attempt) {
-        postJson('/tokens', $credentials)->assertUnprocessable();
+        postJson(route('tokens.store'), $credentials)->assertUnprocessable();
     }
 
-    postJson('/tokens', [...$credentials, 'password' => 'password'])->assertTooManyRequests();
-    postJson('/login', [...$credentials, 'password' => 'password'])->assertTooManyRequests();
+    postJson(route('tokens.store'), [...$credentials, 'password' => 'password'])->assertTooManyRequests();
+    postJson(route('login.store'), [...$credentials, 'password' => 'password'])->assertTooManyRequests();
     assertDatabaseCount('personal_access_tokens', 0);
 });

@@ -15,7 +15,7 @@ pest()->use(RefreshDatabase::class)->group('feature', 'auth');
 it('logs in with an email and password', function (string $email) {
     $user = User::factory()->create(['email' => 'maria@example.com']);
 
-    postJson('/login', ['email' => $email, 'password' => 'password'])->assertOk();
+    postJson(route('login.store'), ['email' => $email, 'password' => 'password'])->assertOk();
 
     assertAuthenticatedAs($user);
 })->with('email letter cases');
@@ -24,7 +24,7 @@ it('returns 422 when the credentials are wrong', function (string $email, string
     User::factory()->create(['email' => 'maria@example.com']);
     User::factory()->create(['email' => 'deleted@example.com'])->delete();
 
-    postJson('/login', ['email' => $email, 'password' => $password])
+    postJson(route('login.store'), ['email' => $email, 'password' => $password])
         ->assertUnprocessable()
         ->assertOnlyJsonValidationErrors(['email' => __('auth.failed')]);
 
@@ -32,7 +32,7 @@ it('returns 422 when the credentials are wrong', function (string $email, string
 })->with('wrong credentials');
 
 it('returns 422 when a field is invalid', function (string $field, mixed $value, string $rule) {
-    postJson('/login', [
+    postJson(route('login.store'), [
         'email' => 'maria@example.com',
         'password' => 'password',
         $field => $value,
@@ -44,7 +44,7 @@ it('returns 422 when a field is invalid', function (string $field, mixed $value,
 it('logs out', function () {
     actingAs(User::factory()->create());
 
-    postJson('/logout')->assertNoContent();
+    postJson(route('logout'))->assertNoContent();
 
     assertGuest();
 });
