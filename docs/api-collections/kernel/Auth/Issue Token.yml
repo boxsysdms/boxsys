@@ -16,6 +16,14 @@ http:
       }
   auth: inherit
 
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.getStatus() === 201) {
+          bru.setVar("KERNEL_TOKEN", res.getBody().data.token);
+        }
+
 settings:
   encodeUrl: true
   timeout: 0

@@ -1,0 +1,84 @@
+info:
+  name: Current User (Web)
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{KERNEL_URL}}/user"
+  headers:
+    - name: Origin
+      value: http://localhost:3000
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{KERNEL_URL}}/user"
+      method: GET
+      headers:
+        - name: Origin
+          value: http://localhost:3000
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: host
+          value: localhost:8000
+        - name: connection
+          value: close
+        - name: x-powered-by
+          value: PHP/8.5.4
+        - name: cache-control
+          value: no-cache, private
+        - name: date
+          value: Tue, 29 Dec 2026 12:30:48 GMT
+        - name: content-type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "data": {
+              "uuid": "01a2c1a1-29b0-7b7c-a86c-ada424eac1da",
+              "name": "Test User",
+              "email": "test@example.com",
+              "email_verified_at": "2026-12-29T11:48:14.000000Z"
+            }
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{KERNEL_URL}}/user"
+      method: GET
+      headers:
+        - name: Origin
+          value: http://localhost:3000
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: host
+          value: localhost:8000
+        - name: connection
+          value: close
+        - name: x-powered-by
+          value: PHP/8.5.4
+        - name: cache-control
+          value: no-cache, private
+        - name: date
+          value: Tue, 29 Dec 2026 12:32:49 GMT
+        - name: content-type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Unauthenticated."
+          }
