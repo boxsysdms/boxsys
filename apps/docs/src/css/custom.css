@@ -1,0 +1,66 @@
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+/* Colors, fonts and shapes of the whole site. Change the brand color here. */
+:root {
+  --ifm-color-primary: #0b6477;
+  --ifm-color-primary-dark: #0a5a6b;
+  --ifm-color-primary-darker: #095565;
+  --ifm-color-primary-darkest: #084653;
+  --ifm-color-primary-light: #0c6e83;
+  --ifm-color-primary-lighter: #0d7389;
+  --ifm-color-primary-lightest: #0e829b;
+
+  --ifm-font-family-base: "Geist Variable", system-ui, sans-serif;
+  --ifm-font-family-monospace: "Geist Mono Variable", monospace;
+  --ifm-heading-font-weight: 600;
+  --ifm-code-font-size: 90%;
+
+  --ifm-background-color: #ffffff;
+  --ifm-font-color-base: #1c2b30;
+  --ifm-heading-color: #0d1b1f;
+  --ifm-toc-border-color: #dde5e7;
+  --ifm-global-radius: 8px;
+  --ifm-navbar-shadow: none;
+  --ifm-navbar-background-color: var(--ifm-background-color);
+
+  --docs-surface-color: #f4f8f9;
+  --docs-muted-color: #52656b;
+}
+
+[data-theme="dark"] {
+  --ifm-color-primary: #5cc4d8;
+  --ifm-color-primary-dark: #42bbd2;
+  --ifm-color-primary-darker: #35b6cf;
+  --ifm-color-primary-darkest: #2999af;
+  --ifm-color-primary-light: #76cdde;
+  --ifm-color-primary-lighter: #83d2e1;
+  --ifm-color-primary-lightest: #aae0eb;
+
+  --ifm-background-color: #0d1518;
+  --ifm-font-color-base: #d5e0e3;
+  --ifm-heading-color: #f1f6f7;
+  --ifm-toc-border-color: #24343a;
+
+  --docs-surface-color: #142024;
+  --docs-muted-color: #9bafb5;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+}
+
+.navbar {
+  border-bottom: 1px solid var(--ifm-toc-border-color);
+}
+
+.navbar__title {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.markdown h1:first-child {
+  --ifm-h1-font-size: 2.25rem;
+}

@@ -1,0 +1,10 @@
+{
+  "item.label.Utilizadores": {
+    "message": "Users",
+    "description": "Navbar item with label Utilizadores"
+  },
+  "item.label.Desenvolvedores": {
+    "message": "Developers",
+    "description": "Navbar item with label Desenvolvedores"
+  }
+}

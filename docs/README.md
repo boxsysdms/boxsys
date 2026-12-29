@@ -1,11 +1,47 @@
-# Boxsys documentation
+# BoxSys documentation
 
-Boxsys is a monorepo with these components:
+BoxSys is a monorepo with these components:
 
 | Component | Folder        | What it is                                        |
 | --------- | ------------- | ------------------------------------------------- |
 | Kernel    | `apps/kernel` | Laravel REST API, served by Octane on FrankenPHP. |
 | Portal    | `apps/portal` | Next.js web app.                                  |
+| Docs      | `apps/docs`   | Docusaurus site with the public documentation.    |
+
+This folder is for the team that develops BoxSys. The documentation for users,
+system administrators and third-party developers is in `apps/docs`.
+
+## Documentation site
+
+The site is in European Portuguese, the default language, and English:
+
+| What                                | Where in `apps/docs`                             |
+| ----------------------------------- | ------------------------------------------------ |
+| Portuguese pages                    | `docs/users` and `docs/developers`               |
+| English pages                       | `i18n/en/docusaurus-plugin-content-docs/current` |
+| English texts of the home page      | `i18n/en/code.json`                              |
+| English texts of the navigation bar | `i18n/en/docusaurus-theme-classic/navbar.json`   |
+
+A page without an English version shows the Portuguese text in the English site.
+
+Run these commands from the repository root:
+
+| Command                                      | What it does                                              |
+| -------------------------------------------- | --------------------------------------------------------- |
+| `pnpm --filter @boxsys/docs dev`             | Starts the site in Portuguese on `http://localhost:3002`. |
+| `pnpm --filter @boxsys/docs dev --locale en` | Starts it in English.                                     |
+| `pnpm --filter @boxsys/docs build`           | Builds the site in both languages and checks its links.   |
+| `pnpm --filter @boxsys/docs start`           | Serves the built site on `http://localhost:3002`.         |
+
+The site can also run with Docker, with the `docs` profile: see
+[Usage](deploy/docker/usage.md#documentation-site).
+
+The development server only serves one language at a time, so the language menu
+only works in the built site.
+
+Before publishing the site, set its public address in `url`, in
+`apps/docs/docusaurus.config.ts`: the build writes it in the sitemap and in the
+canonical links.
 
 ## Deployment
 

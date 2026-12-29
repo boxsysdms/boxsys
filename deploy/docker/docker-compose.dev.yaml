@@ -1,5 +1,6 @@
 # Local development: the kernel and the portal run from the source code on the
-# host and reload when it changes. Dependencies live in named volumes.
+# host and reload when it changes. Dependencies live in named volumes. The
+# "docs" or "all" profile adds the documentation site.
 
 name: boxsys
 
@@ -68,10 +69,32 @@ services:
       - eslint-config-node-modules:/app/packages/eslint-config/node_modules
       - pnpm-store:/home/node/.local/share/pnpm/store
 
+  docs:
+    extends:
+      file: docker-compose.application.yaml
+      service: docs-template
+    profiles: ["docs", "all"]
+    image: boxsys-docs:development
+    build:
+      target: development
+    ports:
+      - "${DOCKER_BIND_ADDRESS:-127.0.0.1}:${DOCS_APP_PORT:-3002}:3002"
+    volumes:
+      - ../..:/app
+      - docs-root-node-modules:/app/node_modules
+      - docs-node-modules:/app/apps/docs/node_modules
+      - docs-docusaurus:/app/apps/docs/.docusaurus
+      - docs-eslint-config-node-modules:/app/packages/eslint-config/node_modules
+      - pnpm-store:/home/node/.local/share/pnpm/store
+
 volumes:
   kernel-vendor:
   portal-root-node-modules:
   portal-node-modules:
   portal-next:
   eslint-config-node-modules:
+  docs-root-node-modules:
+  docs-node-modules:
+  docs-docusaurus:
+  docs-eslint-config-node-modules:
   pnpm-store:

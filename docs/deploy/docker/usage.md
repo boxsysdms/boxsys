@@ -41,6 +41,7 @@ already uses it:
 | ---------- | ------------------- | ------- |
 | Kernel     | `KERNEL_APP_PORT`   | `8000`  |
 | Portal     | `PORTAL_APP_PORT`   | `3000`  |
+| Docs       | `DOCS_APP_PORT`     | `3002`  |
 | Postgres   | `KERNEL_DB_PORT`    | `5432`  |
 | Redis      | `KERNEL_CACHE_PORT` | `6379`  |
 | Grafana    | `GRAFANA_PORT`      | `3001`  |
@@ -130,6 +131,36 @@ pnpm docker:preview
 It pulls the latest `preview` images every time. Set `REGISTRY_IMAGE_PREFIX` in
 `deploy/docker/.env` to use another registry.
 
+### Documentation site
+
+The documentation site is optional. Turn it on with the `docs` profile, in any
+stack except `infra`:
+
+```bash
+COMPOSE_PROFILES=docs pnpm docker:dev
+```
+
+It is on `http://localhost:${DOCS_APP_PORT}` (`http://localhost:3002` by
+default).
+
+- In the `dev` stack, it reloads when a page changes. It only serves Portuguese,
+  because the Docusaurus development server only serves one language at a time.
+- In the `local` stack, it serves both languages. Use the profile to build its
+  image too:
+
+  ```bash
+  COMPOSE_PROFILES=docs pnpm docker:build
+  COMPOSE_PROFILES=docs pnpm docker:local
+  ```
+
+- In the `preview` stack, it serves both languages from the published image.
+
+To run only the site, without the other services:
+
+```bash
+COMPOSE_PROFILES=docs sh deploy/docker/compose.sh dev up -d --build docs
+```
+
 ### Stop everything
 
 ```bash
@@ -143,22 +174,36 @@ delete them too:
 sh deploy/docker/compose.sh infra --profile "*" down --remove-orphans --volumes
 ```
 
+## Profiles
+
+The optional services start with a profile, which works with any command that
+starts a stack that has them:
+
+| Profile         | Starts                                     | Stacks                    |
+| --------------- | ------------------------------------------ | ------------------------- |
+| `observability` | Loki, Prometheus and Grafana.              | every stack               |
+| `docs`          | The documentation site.                    | `dev`, `local`, `preview` |
+| `all`           | Every optional service that the stack has. | every stack               |
+
+Separate several profiles with commas:
+
+```bash
+COMPOSE_PROFILES=all pnpm docker:dev
+COMPOSE_PROFILES=observability,docs pnpm docker:dev
+```
+
+To keep a profile on, set it in `deploy/docker/.env`:
+
+```bash
+COMPOSE_PROFILES=all
+```
+
 ## Observability
 
-Loki, Prometheus and Grafana are optional. Turn them on with a profile, with
-any command that starts a stack:
-
-| Profile         | Starts                                    |
-| --------------- | ----------------------------------------- |
-| `observability` | Loki, Prometheus and Grafana.             |
-| `all`           | Every optional service, from any profile. |
-
-Today both profiles start the same services. `all` will also start the
-optional services added later, under other profiles.
+Loki, Prometheus and Grafana start with the `observability` profile:
 
 ```bash
 COMPOSE_PROFILES=observability pnpm docker:infra
-COMPOSE_PROFILES=all pnpm docker:dev
 ```
 
 | Service    | URL                                   | Default                 |
@@ -169,12 +214,6 @@ COMPOSE_PROFILES=all pnpm docker:dev
 
 Grafana logs in with `GRAFANA_ADMIN_USER` and `GRAFANA_ADMIN_PASSWORD`
 (`admin` / `admin` by default). Change them outside your machine.
-
-To keep a profile on, set it in `deploy/docker/.env`:
-
-```bash
-COMPOSE_PROFILES=all
-```
 
 ## Running other Docker Compose commands
 
@@ -206,19 +245,20 @@ cp deploy/docker/docker-compose.override.example.yaml deploy/docker/docker-compo
 
 All the variables are in `deploy/docker/.env.example`:
 
-| Variable                                                 | Example value                   | Used by                     |
-| -------------------------------------------------------- | ------------------------------- | --------------------------- |
-| `DOCKER_BIND_ADDRESS`                                    | `127.0.0.1`                     | every published port        |
-| `COMPOSE_PROFILES`                                       | empty, `observability` or `all` | every stack                 |
-| `KERNEL_APP_ENV`, `KERNEL_APP_DEBUG`                     | `production`, `false`           | kernel (`local`, `preview`) |
-| `KERNEL_APP_KEY`                                         | none (required)                 | kernel                      |
-| `KERNEL_APP_URL`, `KERNEL_APP_PORT`                      | `http://localhost:8000`, `8000` | kernel                      |
-| `KERNEL_DB_NAME`, `KERNEL_DB_USER`, `KERNEL_DB_PASSWORD` | `boxsys`                        | `kernel-db`, kernel         |
-| `KERNEL_DB_PORT`                                         | `5432`                          | `kernel-db`                 |
-| `KERNEL_CACHE_PASSWORD`, `KERNEL_CACHE_PORT`             | `boxsys`, `6379`                | `kernel-cache`, kernel      |
-| `PORTAL_APP_PORT`                                        | `3000`                          | portal                      |
-| `LOKI_PORT`, `PROMETHEUS_PORT`, `GRAFANA_PORT`           | `3100`, `9090`, `3001`          | observability               |
-| `GRAFANA_ADMIN_USER`, `GRAFANA_ADMIN_PASSWORD`           | `admin`                         | Grafana                     |
-| `REGISTRY_IMAGE_PREFIX`                                  | `ghcr.io/boxsysdms/boxsys`      | `preview` stack             |
+| Variable                                                 | Example value                           | Used by                     |
+| -------------------------------------------------------- | --------------------------------------- | --------------------------- |
+| `DOCKER_BIND_ADDRESS`                                    | `127.0.0.1`                             | every published port        |
+| `COMPOSE_PROFILES`                                       | empty, `observability`, `docs` or `all` | every stack                 |
+| `KERNEL_APP_ENV`, `KERNEL_APP_DEBUG`                     | `production`, `false`                   | kernel (`local`, `preview`) |
+| `KERNEL_APP_KEY`                                         | none (required)                         | kernel                      |
+| `KERNEL_APP_URL`, `KERNEL_APP_PORT`                      | `http://localhost:8000`, `8000`         | kernel                      |
+| `KERNEL_DB_NAME`, `KERNEL_DB_USER`, `KERNEL_DB_PASSWORD` | `boxsys`                                | `kernel-db`, kernel         |
+| `KERNEL_DB_PORT`                                         | `5432`                                  | `kernel-db`                 |
+| `KERNEL_CACHE_PASSWORD`, `KERNEL_CACHE_PORT`             | `boxsys`, `6379`                        | `kernel-cache`, kernel      |
+| `PORTAL_APP_PORT`                                        | `3000`                                  | portal                      |
+| `DOCS_APP_PORT`                                          | `3002`                                  | docs                        |
+| `LOKI_PORT`, `PROMETHEUS_PORT`, `GRAFANA_PORT`           | `3100`, `9090`, `3001`                  | observability               |
+| `GRAFANA_ADMIN_USER`, `GRAFANA_ADMIN_PASSWORD`           | `admin`                                 | Grafana                     |
+| `REGISTRY_IMAGE_PREFIX`                                  | `ghcr.io/boxsysdms/boxsys`              | `preview` stack             |
 
 Change the default passwords on any machine other than your own.

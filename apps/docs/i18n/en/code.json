@@ -1,0 +1,17 @@
+{
+  "home.title": { "message": "Documentation" },
+  "home.heading": { "message": "BoxSys documentation" },
+  "home.subtitle": {
+    "message": "Guides to use BoxSys every day, and to install and integrate it."
+  },
+  "home.users.title": { "message": "Users" },
+  "home.users.description": {
+    "message": "How to use BoxSys, for end users."
+  },
+  "home.users.action": { "message": "View the guides" },
+  "home.developers.title": { "message": "Developers" },
+  "home.developers.description": {
+    "message": "Deployment of the solution, API and SDK."
+  },
+  "home.developers.action": { "message": "View the technical documentation" }
+}
