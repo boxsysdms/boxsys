@@ -1,5 +1,6 @@
 # Production images published to the GitHub Container Registry with the
-# "preview" tag, built from the preview branch.
+# "preview" tag, built from the preview branch. The "docs" or "all" profile
+# adds the documentation site.
 
 name: boxsys
 
@@ -44,3 +45,13 @@ services:
     build: !reset null
     ports:
       - "${DOCKER_BIND_ADDRESS:-127.0.0.1}:${PORTAL_APP_PORT}:3000"
+
+  docs:
+    extends:
+      file: docker-compose.application.yaml
+      service: docs-template
+    profiles: ["docs", "all"]
+    image: ${REGISTRY_IMAGE_PREFIX}/docs:preview
+    build: !reset null
+    ports:
+      - "${DOCKER_BIND_ADDRESS:-127.0.0.1}:${DOCS_APP_PORT:-3002}:80"

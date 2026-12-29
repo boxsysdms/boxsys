@@ -1,0 +1,12 @@
+{
+  "extends": "@boxsys/typescript-config/react-library.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    "paths": {
+      "@site/*": ["./*"]
+    }
+  },
+  "exclude": ["node_modules", ".docusaurus", "build"]
+}
