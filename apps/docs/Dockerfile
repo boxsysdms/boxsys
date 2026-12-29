@@ -75,7 +75,26 @@ RUN pnpm turbo run build --filter=@boxsys/docs \
         -exec gzip -9 -k {} +
 
 # =============================================================================
-# Stage 4: runtime
+# Stage 4: development
+# Local development image. The monorepo is mounted from the host, pnpm installs
+# the docs dependencies into named volumes when the container starts, and
+# Docusaurus reloads the site whenever a file changes. The entrypoint starts as
+# root only to give the volumes to the node user, then runs the command as it.
+# =============================================================================
+FROM base AS development
+
+RUN apk add --no-cache su-exec
+
+COPY --chmod=755 deploy/docker/docs/entrypoint.development.sh /usr/local/bin/docker-entrypoint
+
+EXPOSE 3002
+
+ENTRYPOINT ["docker-entrypoint"]
+
+CMD ["sh", "-c", "pnpm install --frozen-lockfile --filter @boxsys/docs... --store-dir /home/node/.local/share/pnpm/store && exec pnpm --filter @boxsys/docs dev --host 0.0.0.0"]
+
+# =============================================================================
+# Stage 5: runtime
 # Production image: nginx and the static site, without Node.js. The files
 # belong to root and nginx runs as an unprivileged user that can only write to
 # /tmp.

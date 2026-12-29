@@ -68,3 +68,11 @@ services:
     restart: always
     networks:
       - boxsys-network
+
+  docs-template:
+    build:
+      context: ../..
+      dockerfile: apps/docs/Dockerfile
+    restart: always
+    networks:
+      - boxsys-network

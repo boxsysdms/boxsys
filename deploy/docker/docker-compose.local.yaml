@@ -1,5 +1,6 @@
 # Production images built from the local source code, tagged "local". Build them
-# with `pnpm docker:build` before starting the stack.
+# with `pnpm docker:build` before starting the stack. The "docs" or "all" profile
+# adds the documentation site, to the build too.
 
 name: boxsys
 
@@ -52,3 +53,15 @@ services:
       target: runtime
     ports:
       - "${DOCKER_BIND_ADDRESS:-127.0.0.1}:${PORTAL_APP_PORT}:3000"
+
+  docs:
+    extends:
+      file: docker-compose.application.yaml
+      service: docs-template
+    profiles: ["docs", "all"]
+    image: boxsys-docs:local
+    pull_policy: never
+    build:
+      target: runtime
+    ports:
+      - "${DOCKER_BIND_ADDRESS:-127.0.0.1}:${DOCS_APP_PORT:-3002}:80"

@@ -1,5 +1,6 @@
 # Production images published to the GitHub Container Registry with the
-# "preview" tag, built from the preview branch.
+# "preview" tag, built from the preview branch. The documentation site is not
+# here: its image is not published yet.
 
 name: boxsys
 

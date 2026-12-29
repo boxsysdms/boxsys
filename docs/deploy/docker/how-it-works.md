@@ -9,9 +9,15 @@ the Docker Compose files fit together. For the commands, see [Usage](usage.md).
 | --------- | ------------- | --------------- | -------------- |
 | Kernel    | `apps/kernel` | `boxsys-kernel` | 8000           |
 | Portal    | `apps/portal` | `boxsys-portal` | 3000           |
+| Docs      | `apps/docs`   | `boxsys-docs`   | 80             |
 
 The kernel is a Laravel REST API served by Laravel Octane on FrankenPHP, in
-worker mode. The portal is a Next.js app.
+worker mode. The portal is a Next.js app. The docs are a static Docusaurus site,
+served by nginx.
+
+The docs are optional: the `dev` and `local` stacks run them with the `docs` or
+the `all` profile. No CD workflow publishes their image yet, so the `preview`
+stack does not have them.
 
 ## Images
 
@@ -25,6 +31,7 @@ outside the component's folder:
 ```bash
 docker build -f apps/kernel/Dockerfile -t boxsys-kernel .
 docker build -f apps/portal/Dockerfile -t boxsys-portal .
+docker build -f apps/docs/Dockerfile -t boxsys-docs .
 ```
 
 ### Ignore files
@@ -38,6 +45,8 @@ combined. The root `.dockerignore` is a template: start from it when you add a
   the files the kernel needs.
 - `apps/portal/Dockerfile.dockerignore` starts from the template and excludes
   the other components.
+- `apps/docs/Dockerfile.dockerignore` does the same, but keeps the Markdown
+  files: they are the content of the site.
 
 ### Kernel image stages
 
@@ -67,6 +76,23 @@ with a different command.
 Pruning keeps the dependency layer cached when another component changes its
 dependencies.
 
+### Docs image stages
+
+| Stage         | What it does                                                                                            |
+| ------------- | ------------------------------------------------------------------------------------------------------- |
+| `base`        | Node.js 24 on Alpine, with pnpm through Corepack.                                                       |
+| `prune`       | `turbo prune` cuts the monorepo down to the docs and the packages they use, with a pruned lockfile.     |
+| `build`       | Installs the dependencies, builds the static site and compresses its text files.                        |
+| `development` | Local development: monorepo mounted from the host, dependencies installed on start, Docusaurus reloads. |
+| `runtime`     | Production image: nginx and the static site, as the unprivileged `nginx` user. Default target.          |
+
+`deploy/docker/docs/nginx.conf` configures nginx. It serves the compressed
+files, lets browsers cache the assets with a hash in their name for a year, and
+shows the "not found" page of each language.
+
+nginx listens on port 80 without root, which Docker allows by default. Other
+container platforms may need to allow it.
+
 ### Published images
 
 The CD workflows (`.github/workflows/cd-kernel.yml` and `cd-portal.yml`)
@@ -82,18 +108,18 @@ publishes an image with the same tag. There is no `latest` tag.
 
 All the files are in `deploy/docker`:
 
-| File                                   | Purpose                                                                                      |
-| -------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `docker-compose.infrastructure.yaml`   | Templates of the infrastructure services. Not run on its own.                                |
-| `docker-compose.application.yaml`      | Templates of the project components (kernel and portal). Not run on its own.                 |
-| `docker-compose.infra.yaml`            | Stack `infra`: the database and cache of the kernel, plus Loki, Prometheus and Grafana.      |
-| `docker-compose.dev.yaml`              | Stack `dev`: infrastructure + kernel and portal in development mode, from the source code.   |
-| `docker-compose.local.yaml`            | Stack `local`: infrastructure + production images built from the local code, tagged `local`. |
-| `docker-compose.preview.yaml`          | Stack `preview`: infrastructure + production images from the registry, tagged `preview`.     |
-| `compose.sh`                           | Runs `docker compose` for one of the stacks. The `docker:*` scripts use it.                  |
-| `.env.example`                         | The variables of the stacks. Copy it to `.env`.                                              |
-| `.gitignore`                           | Keeps `.env` and the local override files out of git.                                        |
-| `docker-compose.override.example.yaml` | Example of a local override file.                                                            |
+| File                                   | Purpose                                                                                                           |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `docker-compose.infrastructure.yaml`   | Templates of the infrastructure services. Not run on its own.                                                     |
+| `docker-compose.application.yaml`      | Templates of the project components (kernel, portal and docs). Not run on its own.                                |
+| `docker-compose.infra.yaml`            | Stack `infra`: the database and cache of the kernel, plus Loki, Prometheus and Grafana.                           |
+| `docker-compose.dev.yaml`              | Stack `dev`: infrastructure + kernel, portal and, with a profile, docs in development mode, from the source code. |
+| `docker-compose.local.yaml`            | Stack `local`: infrastructure + production images built from the local code, tagged `local`.                      |
+| `docker-compose.preview.yaml`          | Stack `preview`: infrastructure + production images from the registry, tagged `preview`.                          |
+| `compose.sh`                           | Runs `docker compose` for one of the stacks. The `docker:*` scripts use it.                                       |
+| `.env.example`                         | The variables of the stacks. Copy it to `.env`.                                                                   |
+| `.gitignore`                           | Keeps `.env` and the local override files out of git.                                                             |
+| `docker-compose.override.example.yaml` | Example of a local override file.                                                                                 |
 
 ### Templates
 
@@ -126,6 +152,7 @@ gets its own instances of them, named after it (`kernel-db`, `kernel-cache`).
 | `kernel-worker-template`  | The kernel queue worker. Extends `kernel-template`.                  |
 | `kernel-migrate-template` | Runs the migrations once and exits. Extends `kernel-template`.       |
 | `portal-template`         | The portal.                                                          |
+| `docs-template`           | The documentation site.                                              |
 
 Every template joins the `boxsys-network` network, which
 `docker-compose.infra.yaml` declares.
@@ -141,6 +168,9 @@ each one is a complete stack on its own.
 | `dev`     | `boxsys-kernel:development`, `boxsys-portal:development`  | the `development` stages |
 | `local`   | `boxsys-kernel:local`, `boxsys-portal:local`              | the `runtime` stages     |
 | `preview` | `ghcr.io/boxsysdms/boxsys/boxsys-{kernel,portal}:preview` | pulled from the registry |
+
+With the `docs` or the `all` profile, the `dev` stack also runs
+`boxsys-docs:development` and the `local` stack `boxsys-docs:local`.
 
 The `local` stack never pulls its images: build them first with
 `pnpm docker:build`. The `preview` stack never builds: it removes the `build`
@@ -220,6 +250,7 @@ The `development` stages run as the user who owns the mounted source code
   and the queue worker both set `target: development`: they share the image
   tag, and without it the worker would build the `runtime` stage under the
   same tag.
-- **Portal:** `deploy/docker/portal/entrypoint.development.sh` starts as root
-  only to give the dependency volumes to the `node` user, because Docker can
-  create them owned by root. It then runs the command as `node`.
+- **Portal and docs:** `deploy/docker/portal/entrypoint.development.sh` and
+  `deploy/docker/docs/entrypoint.development.sh` start as root only to give the
+  dependency volumes to the `node` user, because Docker can create them owned by
+  root. They then run the command as `node`.
