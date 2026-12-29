@@ -1,0 +1,186 @@
+info:
+  name: Login
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{KERNEL_URL}}/login"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "test@example.com",
+        "password": "password"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{KERNEL_URL}}/login"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "email": "test@example.com",
+            "password": "password"
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: host
+          value: localhost:8000
+        - name: connection
+          value: close
+        - name: x-powered-by
+          value: PHP/8.5.4
+        - name: cache-control
+          value: no-cache, private
+        - name: date
+          value: Tue, 29 Dec 2026 11:57:58 GMT
+        - name: content-type
+          value: application/json
+        - name: x-ratelimit-limit
+          value: "5"
+        - name: x-ratelimit-remaining
+          value: "4"
+      body:
+        type: json
+        data: |-
+          {
+            "two_factor": false
+          }
+  - name: 422 Invalid Credentials
+    request:
+      url: "{{KERNEL_URL}}/login"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "email": "test@example.com",
+            "password": "password1"
+          }
+    response:
+      status: 422
+      statusText: Unprocessable Entity
+      headers:
+        - name: host
+          value: localhost:8000
+        - name: connection
+          value: close
+        - name: x-powered-by
+          value: PHP/8.5.4
+        - name: cache-control
+          value: no-cache, private
+        - name: date
+          value: Tue, 29 Dec 2026 11:58:57 GMT
+        - name: content-type
+          value: application/json
+        - name: x-ratelimit-limit
+          value: "5"
+        - name: x-ratelimit-remaining
+          value: "3"
+      body:
+        type: json
+        data: |-
+          {
+            "message": "These credentials do not match our records.",
+            "errors": {
+              "email": [
+                "These credentials do not match our records."
+              ]
+            }
+          }
+  - name: 422 Unprocessable Entity
+    request:
+      url: "{{KERNEL_URL}}/login"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "email": "test@example.com"
+          }
+    response:
+      status: 422
+      statusText: Unprocessable Entity
+      headers:
+        - name: host
+          value: localhost:8000
+        - name: connection
+          value: close
+        - name: x-powered-by
+          value: PHP/8.5.4
+        - name: cache-control
+          value: no-cache, private
+        - name: date
+          value: Tue, 29 Dec 2026 11:59:37 GMT
+        - name: content-type
+          value: application/json
+        - name: x-ratelimit-limit
+          value: "5"
+        - name: x-ratelimit-remaining
+          value: "4"
+      body:
+        type: json
+        data: |-
+          {
+            "message": "The password field is required.",
+            "errors": {
+              "password": [
+                "The password field is required."
+              ]
+            }
+          }
+  - name: 429 Too Many Requests
+    description: A maximum of 5 login attempts is allowed per minute.
+    request:
+      url: "{{KERNEL_URL}}/login"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "email": "test@example.com"
+          }
+    response:
+      status: 429
+      statusText: Too Many Requests
+      headers:
+        - name: host
+          value: localhost:8000
+        - name: connection
+          value: close
+        - name: x-powered-by
+          value: PHP/8.5.4
+        - name: x-ratelimit-limit
+          value: "5"
+        - name: x-ratelimit-remaining
+          value: "0"
+        - name: retry-after
+          value: "56"
+        - name: x-ratelimit-reset
+          value: "1798545728"
+        - name: cache-control
+          value: no-cache, private
+        - name: date
+          value: Tue, 29 Dec 2026 12:01:12 GMT
+        - name: content-type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "message": "Too Many Attempts."
+          }
